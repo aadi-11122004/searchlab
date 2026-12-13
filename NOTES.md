@@ -73,9 +73,18 @@ After each change I ran `git checkout -- .` and confirmed 11 tests passed again.
   results are not tuned to the same queries they are measured on.
 - Data files stay out of git (`data/` is in `.gitignore`), so the README says where to get them.
 
-**Things to check on the real data**
-- The printout from `baseline.py`: document and query counts, and how many query ids have judgements.
-- The relevance code counts, against the description of the codes.
+**What I found in the real files**
+- The VT copy of `CRAN.REL` has four columns (`1 184 0 0`), and the third is 0 for every line I looked at.
+  `CRANQREL.TXT` on the same site only describes Cleverdon's 1 to 4 scale. It does not hold the codes.
+  My first loader read the third column as the grade, so it threw away every judgement and the baseline
+  had no queries to run on.
+- Fix: if a file has no codes from 1 to 4, every judged document counts as relevant. nDCG is then
+  computed with binary gains, so it is not directly comparable to nDCG from graded judgements.
+- The first baseline run gave MAP 0.016, which is far too low. Only 152 of the 225 queries had judgements.
+  The cause: `CRAN.QRY` keeps the original query numbers (1 to 365 with gaps) and `CRAN.REL` numbers the
+  same 225 queries 1 to 225. The 152 that did match were matched to the wrong queries. `align_query_ids`
+  renumbers the queries by their order in the file. After that, plain BM25 gets a MAP of about 0.4.
+- `CRAN.ALL` has 1399 documents, not 1400. Document 1217 is not in the file.
 
 **Next (Day 4)**
 - Stemming, then tuning k1 and b on the dev queries.

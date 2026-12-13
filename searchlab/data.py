@@ -50,14 +50,32 @@ def load_qrels(path):
 
 
 def to_grades(qrels):
-    # Cranfield codes run 1 (best) to 4 (weakest), flip them so a bigger number is better.
-    # Anything else (like -1) is dropped.
+    # Some copies of Cranfield carry Cleverdon's codes, 1 (best) to 4 (weakest). Flip them so a bigger
+    # number is better and drop anything else (like -1).
+    # The VT copy of CRAN.REL has no codes (the third column is 0), so there every judged document
+    # is just "relevant" and gets grade 1.
+    has_codes = any(1 <= c <= 4 for docs in qrels.values() for c in docs.values())
     out = {}
     for q, docs in qrels.items():
-        graded = {d: 5 - c for d, c in docs.items() if 1 <= c <= 4}
+        if has_codes:
+            graded = {d: 5 - c for d, c in docs.items() if 1 <= c <= 4}
+        else:
+            graded = {d: 1 for d in docs}
         if graded:
             out[q] = graded
     return out
+
+
+def align_query_ids(queries, qrels):
+    # In the VT copy of Cranfield, CRAN.QRY keeps the original query numbers (1 to 365 with gaps) while
+    # CRAN.REL numbers the same 225 queries 1 to 225 in order. If the ids already agree, leave them alone.
+    # If not, and the counts match, renumber the queries 1..N in their original order.
+    if all(q in queries for q in qrels):
+        return queries
+    if len(queries) != len(qrels):
+        raise ValueError("query ids do not match the judgements and the counts differ: "
+                         "%d queries, %d judged" % (len(queries), len(qrels)))
+    return {i: queries[k] for i, k in enumerate(sorted(queries), 1)}
 
 
 def code_counts(qrels):

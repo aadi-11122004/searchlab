@@ -16,6 +16,23 @@ Work in progress. Done so far:
 
 Still to do: stemming, dense retrieval, hybrid ranking, a reranker, and a small demo page.
 
+## Results
+
+Cranfield (1,399 documents, 225 queries), BM25 with k1 = 1.2 and b = 0.75. The queries are split 50/20/30
+into train, dev and test with a fixed seed, and these numbers are on the 68 test queries.
+
+| Method | MAP | P@10 | Recall@100 | nDCG@10 |
+|---|---|---|---|---|
+| BM25, default parameters | 0.439 | 0.319 | 0.748 | 0.545 |
+
+The copy of Cranfield I used (from Virginia Tech) has no relevance grades, so every judged document counts
+as relevant and nDCG is computed with binary gains. It is not comparable to nDCG from graded judgements.
+
+To reproduce, download `CRAN.ALL`, `CRAN.QRY` and `CRAN.REL` from
+https://fox.cs.vt.edu/VAD1/DOWN/IRCOLLS/ into a `data/` folder (it is not committed), then run:
+
+    python scripts/baseline.py data/CRAN.ALL data/CRAN.QRY data/CRAN.REL
+
 ## Setup
 
     pip install pytest
