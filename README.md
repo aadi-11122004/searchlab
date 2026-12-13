@@ -10,9 +10,11 @@ Work in progress. Done so far:
 
 - Tokenizer (lowercasing, splitting on punctuation, stopword removal)
 - Inverted index with term frequencies and document lengths
+- BM25 ranking and boolean search (AND, OR, NOT, parentheses)
+- Loader for the Cranfield collection, retrieval metrics (precision, recall, MAP, nDCG) and a fixed
+  train/dev/test split of the queries
 
-Still to do: BM25 ranking, boolean queries, evaluation on Cranfield, stemming, dense retrieval,
-hybrid ranking, a reranker, and a small demo page.
+Still to do: stemming, dense retrieval, hybrid ranking, a reranker, and a small demo page.
 
 ## Setup
 
@@ -32,4 +34,10 @@ search. The index also stores each document's length, because BM25 needs it.
 
     searchlab/text.py     tokenizer and stopwords
     searchlab/index.py    inverted index
+    searchlab/bm25.py     BM25 ranking
+    searchlab/boolean.py  boolean queries
+    searchlab/data.py     Cranfield loader
+    searchlab/metrics.py  precision, recall, average precision, nDCG
+    searchlab/evaluate.py query split and evaluation loop
+    scripts/baseline.py   BM25 baseline run
     tests/                unit tests
